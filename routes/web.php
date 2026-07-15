@@ -1,0 +1,199 @@
+<?php
+
+use NextDevIT\NditDashboard\Http\Controllers\AuditController;
+use NextDevIT\NditDashboard\Http\Controllers\CheckpointController;
+use NextDevIT\NditDashboard\Http\Controllers\ComponentsController;
+use NextDevIT\NditDashboard\Http\Controllers\DashboardController;
+use NextDevIT\NditDashboard\Http\Controllers\InvitationController;
+use NextDevIT\NditDashboard\Http\Controllers\MediaController;
+use NextDevIT\NditDashboard\Http\Controllers\PrivilegeController;
+use NextDevIT\NditDashboard\Http\Controllers\ProfileController;
+use NextDevIT\NditDashboard\Http\Controllers\RoleController;
+use NextDevIT\NditDashboard\Http\Controllers\SystemSettingsController;
+use NextDevIT\NditDashboard\Http\Controllers\UserController;
+use NextDevIT\NditDashboard\Http\Controllers\WidgetsController;
+use NextDevIT\NditDashboard\Http\Controllers\XComponentsController;
+use NextDevIT\NditDashboard\Support\DashboardRoute;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Ndit Dashboard Routes
+|--------------------------------------------------------------------------
+|
+| Here are the routes for the Ndit Dashboard package.
+|
+*/
+
+// Dashboard Home
+Route::get('/', [DashboardController::class, 'index'])->name('index');
+
+// Example and Demo Routes
+if (! config('ndit-dashboard.disable_examples', false) && ! app()->environment('production')) {
+    // Backwards-compatible alias for the Examples Components page
+    Route::get('/components', [ComponentsController::class, 'components'])->name('components');
+
+    // Optional alias (kept for backwards compatibility if anyone bookmarked it)
+    Route::get('/examples/components', [ComponentsController::class, 'components'])->name('examples.components');
+
+    // Widgets (interactive examples)
+    Route::get('/widgets', [WidgetsController::class, 'widgets'])->name('widgets');
+    Route::get('/examples/widgets', [WidgetsController::class, 'widgets'])->name('examples.widgets');
+
+    // X-Components (reusable form components demo)
+    if (class_exists('NextDevIT\\NditDashboardComponents\\NditDashboardComponentsServiceProvider')) {
+        Route::get('/x-components', [XComponentsController::class, 'index'])->name('x-components');
+    }
+
+    // Same-origin proxies for third-party widget data (avoid browser CORS)
+    Route::get('/examples/widgets/xkcd/{id?}', [WidgetsController::class, 'xkcd'])->where('id', '[0-9]+')->name('examples.widgets.xkcd');
+    Route::get('/examples/widgets/stocks/{symbol}', [WidgetsController::class, 'stockQuote'])->name('examples.widgets.stocks');
+    Route::get('/examples/widgets/fx/{base}', [WidgetsController::class, 'fxRates'])->name('examples.widgets.fx');
+    Route::get('/examples/widgets/flights', [WidgetsController::class, 'flightStates'])->name('examples.widgets.flights');
+}
+
+// Profile Management (all authenticated users)
+Route::prefix('profile')->name('profile')->group(function () {
+    Route::get('/', [ProfileController::class, 'index']);
+    Route::put('/update', [ProfileController::class, 'update'])->name('.update');
+    Route::put('/password', [ProfileController::class, 'updatePassword'])->name('.password');
+    Route::delete('/photo', [ProfileController::class, 'deletePhoto'])->name('.photo.delete');
+    Route::post('/2fa/setup', [ProfileController::class, 'setup2FA'])->name('.2fa.setup');
+    Route::delete('/2fa/reset', [ProfileController::class, 'reset2FA'])->name('.2fa.reset');
+
+    // Passkey management (only when the passkeys feature is enabled and installed)
+    if (config('ndit-login.passkeys.enabled', false) && class_exists(\Laravel\Passkeys\Passkeys::class)) {
+        Route::put('/passkeys/{id}/rename', [ProfileController::class, 'renamePasskey'])->name('.passkeys.rename');
+        Route::delete('/passkeys/{id}', [ProfileController::class, 'destroyPasskey'])->name('.passkeys.destroy');
+    }
+});
+
+// Invitation/Referral System (all authenticated users)
+if (config('ndit-dashboard.features.invitation_system', true)) {
+    Route::prefix('invitations')->name('invitations.')->group(function () {
+        Route::get('/', [InvitationController::class, 'userIndex'])->name('index');
+        Route::post('/create', [InvitationController::class, 'userCreate'])->name('create');
+    });
+}
+
+// Leave impersonation (accessible to anyone currently impersonating)
+Route::post('/leave-impersonation', [UserController::class, 'leaveImpersonation'])->name('leave-impersonation');
+
+// Media Library (all authenticated users)
+Route::get('media', [MediaController::class, 'index'])->name('media');
+Route::prefix('media')->name('media.')->group(function () {
+    Route::post('/upload', [MediaController::class, 'store'])->name('upload');
+    Route::get('/picker', [MediaController::class, 'picker'])->name('picker');
+    Route::get('/image-search', [MediaController::class, 'imageSearch'])->name('image-search');
+    Route::post('/image-import', [MediaController::class, 'imageImport'])->name('image-import');
+    Route::post('/starred-images', [MediaController::class, 'storeStarredImage'])->name('starred-images.store');
+    Route::delete('/starred-images', [MediaController::class, 'destroyStarredImage'])->name('starred-images.destroy');
+    Route::delete('/bulk-delete', [MediaController::class, 'bulkDestroy'])->name('bulk-destroy');
+    Route::post('/{media}/alt', [MediaController::class, 'updateAlt'])->name('alt');
+    Route::patch('/{media}/rename', [MediaController::class, 'rename'])->name('rename');
+    Route::post('/{media}/crop-resize', [MediaController::class, 'cropResize'])->name('crop-resize');
+    Route::delete('/{media}', [MediaController::class, 'destroy'])->name('destroy')->where('media', '[0-9]+');
+});
+
+// Admin-only routes
+Route::middleware('ndit-dashboard.admin')->group(function () {
+    // User Management
+    Route::prefix('users')->name('users.')->group(function () {
+        Route::post('/bulk-delete', [UserController::class, 'bulkDestroy'])->name('bulk-destroy');
+        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::get('/create', [UserController::class, 'create'])->name('create');
+        Route::post('/', [UserController::class, 'store'])->name('store');
+        Route::get('/{id}', function ($id) {
+            return redirect()->route(DashboardRoute::name('users.edit'), $id);
+        })->name('show');
+        Route::get('/{id}/edit', [UserController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [UserController::class, 'update'])->name('update');
+        Route::delete('/{id}/2fa', [UserController::class, 'reset2FA'])->name('2fa.reset');
+        Route::post('/{id}/suspend', [UserController::class, 'suspend'])->name('suspend');
+        Route::post('/{id}/unsuspend', [UserController::class, 'unsuspend'])->name('unsuspend');
+        Route::post('/{id}/login-as', [UserController::class, 'loginAs'])->name('login-as');
+        Route::delete('/{id}/photo', [ProfileController::class, 'deleteUserPhoto'])->name('photo.delete');
+        Route::delete('/{id}', [UserController::class, 'destroy'])->name('destroy');
+    });
+
+    // Role Management
+    Route::prefix('roles')->name('roles.')->group(function () {
+        Route::get('/', [RoleController::class, 'index'])->name('index');
+        Route::get('/create', [RoleController::class, 'create'])->name('create');
+        Route::post('/', [RoleController::class, 'store'])->name('store');
+        Route::get('/{id}', [RoleController::class, 'show'])->name('show');
+        Route::get('/{id}/edit', [RoleController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [RoleController::class, 'update'])->name('update');
+        Route::delete('/{id}', [RoleController::class, 'destroy'])->name('destroy');
+        Route::delete('/{id}/users/{userId}', [RoleController::class, 'removeUser'])->name('remove-user');
+    });
+
+    // Privilege Management
+    Route::prefix('privileges')->name('privileges.')->group(function () {
+        Route::get('/', [PrivilegeController::class, 'index'])->name('index');
+        Route::get('/create', [PrivilegeController::class, 'create'])->name('create');
+        Route::post('/', [PrivilegeController::class, 'store'])->name('store');
+        Route::get('/{id}', [PrivilegeController::class, 'show'])->name('show');
+        Route::get('/{id}/edit', [PrivilegeController::class, 'edit'])->name('edit');
+        Route::put('/{id}', [PrivilegeController::class, 'update'])->name('update');
+        Route::delete('/{id}', [PrivilegeController::class, 'destroy'])->name('destroy');
+        Route::delete('/{id}/roles/{roleId}', [PrivilegeController::class, 'removeRole'])->name('remove-role');
+    });
+
+    // Invitation Management (Admin)
+    if (config('ndit-dashboard.features.invitation_system', true)) {
+        Route::prefix('invitations/admin')->name('invitations.admin.')->group(function () {
+            Route::get('/', [InvitationController::class, 'adminIndex'])->name('index');
+            Route::get('/create', [InvitationController::class, 'adminCreate'])->name('create');
+            Route::post('/', [InvitationController::class, 'adminStore'])->name('store');
+            Route::delete('/{id}', [InvitationController::class, 'adminDestroy'])->name('destroy');
+        });
+    }
+
+    // Audit Logs (Admin)
+    Route::prefix('audits')->name('audits.')->group(function () {
+        Route::get('/', [AuditController::class, 'index'])->name('index');
+        Route::get('/export', [AuditController::class, 'exportCsv'])->name('export');
+        Route::post('/bulk-delete', [AuditController::class, 'bulkDestroy'])->name('bulk-destroy');
+        Route::delete('/flush', [AuditController::class, 'flush'])->name('flush');
+        Route::delete('/{id}', [AuditController::class, 'destroy'])->name('destroy');
+    });
+
+    // System Settings (Admin) - manage .env config values
+    if (config('ndit-dashboard.features.system_settings', true)) {
+        Route::prefix('settings/system')->name('settings.system.')->group(function () {
+            Route::get('/', [SystemSettingsController::class, 'index'])->name('index');
+            Route::post('/update', [SystemSettingsController::class, 'update'])->name('update');
+            Route::post('/clear-config-cache', [SystemSettingsController::class, 'clearConfigCache'])->name('clear-config-cache');
+        });
+    }
+
+    // Checkpoints (Admin) - visual manager for nextdevit/ndit-checkpoint
+    if (config('ndit-dashboard.features.checkpoints', true) && class_exists(\NextDevIT\NditCheckpoint\NditCheckpointServiceProvider::class)) {
+        Route::prefix('checkpoints')->name('checkpoints.')->group(function () {
+            Route::get('/', [CheckpointController::class, 'index'])->name('index');
+            Route::post('/', [CheckpointController::class, 'create'])->name('create');
+            Route::post('/restore', [CheckpointController::class, 'restore'])->name('restore');
+            Route::post('/delete', [CheckpointController::class, 'delete'])->name('delete');
+            Route::post('/flush', [CheckpointController::class, 'flush'])->name('flush');
+            Route::post('/note', [CheckpointController::class, 'note'])->name('note');
+            Route::post('/rename', [CheckpointController::class, 'rename'])->name('rename');
+            Route::post('/toggle-lock', [CheckpointController::class, 'toggleLock'])->name('toggle-lock');
+            Route::post('/toggle-flag', [CheckpointController::class, 'toggleFlag'])->name('toggle-flag');
+            Route::post('/encrypt', [CheckpointController::class, 'encrypt'])->name('encrypt');
+            Route::post('/generate-key', [CheckpointController::class, 'generateKey'])->name('generate-key');
+        });
+    }
+});
+
+// Dynamic Resources (outside admin middleware - handles its own access control)
+// This route group handles all dynamic resources defined in config or via HasCrud trait
+Route::prefix('resources/{resource}')->name('resources.')->group(function () {
+    Route::get('/', [\NextDevIT\NditDashboard\Http\Controllers\ResourceController::class, 'index'])->name('index');
+    Route::get('/create', [\NextDevIT\NditDashboard\Http\Controllers\ResourceController::class, 'create'])->name('create');
+    Route::post('/', [\NextDevIT\NditDashboard\Http\Controllers\ResourceController::class, 'store'])->name('store');
+    Route::get('/{id}', [\NextDevIT\NditDashboard\Http\Controllers\ResourceController::class, 'show'])->name('show');
+    Route::get('/{id}/edit', [\NextDevIT\NditDashboard\Http\Controllers\ResourceController::class, 'edit'])->name('edit');
+    Route::put('/{id}', [\NextDevIT\NditDashboard\Http\Controllers\ResourceController::class, 'update'])->name('update');
+    Route::delete('/{id}', [\NextDevIT\NditDashboard\Http\Controllers\ResourceController::class, 'destroy'])->name('destroy');
+});
