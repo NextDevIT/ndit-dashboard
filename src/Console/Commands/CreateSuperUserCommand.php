@@ -67,6 +67,15 @@ class CreateSuperUserCommand extends Command {
                     $this->warn(" - {$error}");
                 }
 
+                // Non-interactive runs (local scripts, CI) can't answer the
+                // confirm prompt, and it would otherwise loop forever since
+                // Symfony returns the confirm() default without asking.
+                if (! $this->input->isInteractive()) {
+                    $this->warn('Non-interactive session: accepting the weak password.');
+
+                    break;
+                }
+
                 if ($this->confirm('Do you want to use this weak password anyway?', false)) {
                     break;
                 }
