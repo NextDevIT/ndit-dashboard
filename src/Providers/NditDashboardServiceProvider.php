@@ -80,6 +80,10 @@ class NditDashboardServiceProvider extends ServiceProvider {
     }
 
     protected function registerRoutes(): void {
+        if (! config('ndit-dashboard.routes.enabled', true)) {
+            return;
+        }
+
         Route::group([
             'prefix' => config('ndit-dashboard.routes.prefix', 'dashboard'),
             'middleware' => config('ndit-dashboard.routes.middleware', ['web', 'auth']),

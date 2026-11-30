@@ -36,6 +36,7 @@ Full Documentation (TODO: docs site) • [GitHub](https://github.com/NextDevIT/n
   - [Security & Authorization](#security--authorization)
 - [Installation](#installation)
 - [Invitation & Referral System](#invitationreferral-system)
+- [Headless Mode (No Dashboard Pages)](#headless-mode-no-dashboard-pages)
 - [Use Cases](#use-cases)
 - [Full Documentation](#full-documentation)
 - [License](#license)
@@ -516,6 +517,20 @@ Each user can now have a custom profile photo or use Gravatar by default.
    php artisan storage:link
    ```
 
+
+---
+
+## Headless Mode (No Dashboard Pages)
+
+Building your own admin and user pages (for example with Inertia + React) but still want the media library, profile photos and admin notices? Turn the dashboard's pages off:
+
+```env
+NDIT_DASHBOARD_ROUTES_ENABLED=false
+```
+
+With routes disabled, Ndit Dashboard registers no `/dashboard` routes and no route-name fallback. Its migrations, models, traits (such as `HasProfilePhoto`), media library and the `AdminNotice` service keep working.
+
+Don't run `ndit-dashboard:install` in a headless app: it publishes every dashboard view. Leave the option at its default (`true`) to keep the full dashboard.
 
 ---
 

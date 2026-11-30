@@ -5,6 +5,16 @@ All notable changes to `nextdevit/ndit-dashboard` will be documented in this fil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-11-30
+
+### Added
+
+- `routes.enabled` option (`NDIT_DASHBOARD_ROUTES_ENABLED`, default `true`). Set it to `false` to run headless: no dashboard pages or route-name fallback are registered, while migrations, models, traits, the media library and admin notices keep working.
+
+### Fixed
+
+- `ndit-dashboard:install` no longer loops forever in `createsuperuser` under `--no-interaction` (`03f3fc0`).
+
 ## [1.0.0] - 2026-07-16
 
 ### Added
@@ -32,4 +42,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Forked from the Tyro Dashboard package — thank you to the original author (copyright retained in LICENSE).
 
+[1.1.0]: https://github.com/NextDevIT/ndit-dashboard/releases/tag/v1.1.0
 [1.0.0]: https://github.com/NextDevIT/ndit-dashboard/releases/tag/v1.0.0

@@ -6,10 +6,14 @@ return [
     | Route Configuration
     |--------------------------------------------------------------------------
     |
-    | Configure the dashboard routes prefix and middleware.
+    | Configure the dashboard routes prefix and middleware. Set "enabled" to
+    | false (NDIT_DASHBOARD_ROUTES_ENABLED=false) to run headless: no dashboard
+    | pages are registered, while migrations, models, traits, the media library
+    | and admin notices keep working.
     |
     */
     'routes' => [
+        'enabled' => env('NDIT_DASHBOARD_ROUTES_ENABLED', true),
         'prefix' => env('NDIT_DASHBOARD_PREFIX', 'dashboard'),
         'middleware' => ['web', 'auth'],
         'name_prefix' => 'ndit-dashboard.',
