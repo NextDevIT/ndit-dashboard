@@ -11,10 +11,15 @@ return [
     | pages are registered, while migrations, models, traits, the media library
     | and admin notices keep working.
     |
+    | "hosts" limits the pages to the listed hosts (NDIT_DASHBOARD_HOSTS, comma
+    | separated, e.g. "admin.example.com,account.example.com"): any other host
+    | answers 404. Empty (the default) keeps the pages on every host.
+    |
     */
     'routes' => [
         'enabled' => env('NDIT_DASHBOARD_ROUTES_ENABLED', true),
         'prefix' => env('NDIT_DASHBOARD_PREFIX', 'dashboard'),
+        'hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('NDIT_DASHBOARD_HOSTS', ''))))),
         'middleware' => ['web', 'auth'],
         'name_prefix' => 'ndit-dashboard.',
     ],

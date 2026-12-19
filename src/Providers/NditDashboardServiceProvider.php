@@ -20,6 +20,7 @@ use NextDevIT\NditDashboard\Console\Commands\UpdateConfigCommand;
 use NextDevIT\NditDashboard\Console\Commands\UpdateScriptCommand;
 use NextDevIT\NditDashboard\Console\Commands\UpdateStyleCommand;
 use NextDevIT\NditDashboard\Console\Commands\VersionCommand;
+use NextDevIT\NditDashboard\Http\Middleware\EnsureDashboardHost;
 use NextDevIT\NditDashboard\Http\Middleware\EnsureIsAdmin;
 use NextDevIT\NditDashboard\Http\Middleware\HandleImpersonation;
 use NextDevIT\NditDashboard\Support\DashboardRoute;
@@ -86,7 +87,10 @@ class NditDashboardServiceProvider extends ServiceProvider {
 
         Route::group([
             'prefix' => config('ndit-dashboard.routes.prefix', 'dashboard'),
-            'middleware' => config('ndit-dashboard.routes.middleware', ['web', 'auth']),
+            'middleware' => array_merge(
+                [EnsureDashboardHost::class],
+                (array) config('ndit-dashboard.routes.middleware', ['web', 'auth']),
+            ),
             'as' => DashboardRoute::prefix(),
         ], function (): void {
             $this->loadRoutesFrom(__DIR__.'/../../routes/web.php');

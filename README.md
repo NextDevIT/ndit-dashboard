@@ -534,6 +534,18 @@ Don't run `ndit-dashboard:install` in a headless app: it publishes every dashboa
 
 ---
 
+## Limit the Dashboard to Some Hosts
+
+One app serving several hosts (for example `admin.` and `api.`) can keep the dashboard on the hosts that need it:
+
+```env
+NDIT_DASHBOARD_HOSTS=admin.example.com,account.example.com
+```
+
+Every other host answers a 404 for `/dashboard/...`, before any sign-in redirect. Empty (the default) keeps the pages on every host.
+
+---
+
 ## Use Cases
 
 ### E-Commerce Admin Panel

@@ -17,6 +17,7 @@ Configuration is the face of the framework for non-developers. When an admin set
 
 ### Notable Config Keys
 - `routes.prefix` — configurable URL prefix via `NDIT_DASHBOARD_PREFIX` (default: `dashboard`)
+- `routes.hosts` — hosts the pages answer on, via `NDIT_DASHBOARD_HOSTS` (comma separated, default empty = every host); other hosts get a 404 from `EnsureDashboardHost`
 - `routes.middleware` — fixed package middleware array (`web`, `auth`); change only with public API review
 - `routes.name_prefix` — fixed package default (`ndit-dashboard.`); route generation should still go through `DashboardRoute`
 - `user_model` — config default comes from `NDIT_DASHBOARD_USER_MODEL`, defaulting to `App\Models\User`; `BaseController::getUserModel()` still falls back to `config('ndit.models.user')` for older integrations

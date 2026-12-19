@@ -5,6 +5,12 @@ All notable changes to `nextdevit/ndit-dashboard` will be documented in this fil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-19
+
+### Added
+
+- `routes.hosts` option (`NDIT_DASHBOARD_HOSTS`, comma separated, default empty). When it lists hosts, the dashboard pages answer only there and every other host gets a 404 (before the sign-in redirect). Empty keeps today's behaviour: every host. The routes carry no domain, so route names stay unique and generated links stay on the visitor's host. Done by the new `EnsureDashboardHost` middleware, put first in the route group.
+
 ## [1.1.0] - 2026-11-30
 
 ### Added
