@@ -126,6 +126,7 @@ return [
         'privilege_management' => true,
         'settings_management' => true,
         'profile_management' => true,
+        'image_importer' => env('NDIT_DASHBOARD_ENABLE_IMAGE_IMPORTER', true),
         'invitation_system' => env('NDIT_DASHBOARD_ENABLE_INVITATION', true),
         'audit_logs' => env('NDIT_DASHBOARD_ENABLE_AUDIT_LOGS', true),
         'system_settings' => env('NDIT_DASHBOARD_ENABLE_SYSTEM_SETTINGS', true),

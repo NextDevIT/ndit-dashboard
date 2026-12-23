@@ -955,12 +955,14 @@
             <button type="button" class="btn btn-primary" id="toggleUploadForm" style="white-space:nowrap;">
                 Add Media
             </button>
-            <button type="button" class="btn btn-secondary" id="openImageImporter" style="white-space:nowrap;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;display:inline;vertical-align:-2px;margin-right:4px;">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
-                </svg>
-                Import Images
-            </button>
+            @if(config('ndit-dashboard.features.image_importer', true))
+                <button type="button" class="btn btn-secondary" id="openImageImporter" style="white-space:nowrap;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:15px;height:15px;display:inline;vertical-align:-2px;margin-right:4px;">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0 3 3m-3-3-3 3M6.75 19.5a4.5 4.5 0 0 1-1.41-8.775 5.25 5.25 0 0 1 10.233-2.33 3 3 0 0 1 3.758 3.848A3.752 3.752 0 0 1 18 19.5H6.75Z" />
+                    </svg>
+                    Import Images
+                </button>
+            @endif
             <button type="button" class="btn btn-destructive" id="bulk-media-delete-btn" onclick="submitBulkMediaDelete()" style="white-space:nowrap;display:none;">
                 Delete Selected
             </button>
@@ -2600,7 +2602,7 @@ $authUserId = auth()->id();
         iiUpdatePagination();
     }
 
-    document.getElementById('openImageImporter').addEventListener('click', () => openIIModal());
+    document.getElementById('openImageImporter')?.addEventListener('click', () => openIIModal());
     document.getElementById('iiBackdrop').addEventListener('click', closeIIModal);
     document.addEventListener('keydown', e => {
         if (e.key !== 'Escape') return;

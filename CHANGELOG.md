@@ -5,6 +5,16 @@ All notable changes to `nextdevit/ndit-dashboard` will be documented in this fil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-23
+
+### Added
+
+- `features.image_importer` option (`NDIT_DASHBOARD_ENABLE_IMAGE_IMPORTER`, default `true`). Set it to `false` to hide the "Import Images" button of the media library, for an app that does not open the importer routes.
+
+### Fixed
+
+- The media library showed the user sidebar to admins whose role slug is not `admin` or `superadmin`: its layout now picks the sidebar by `admin_roles`, like the other pages.
+
 ## [1.2.0] - 2026-12-19
 
 ### Added

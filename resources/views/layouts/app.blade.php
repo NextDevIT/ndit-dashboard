@@ -21,11 +21,11 @@
     @include('ndit-dashboard::partials.admin-bar')
     <div class="dashboard-layout">
         <!-- Sidebar - Conditional based on role -->
-        @hasanyrole('admin', 'superadmin')
+        @if(array_intersect(config('ndit-dashboard.admin_roles', ['admin', 'super-admin']), auth()->user()?->nditRoleSlugs() ?? []))
             @include('ndit-dashboard::partials.admin-sidebar')
         @else
             @include('ndit-dashboard::partials.user-sidebar')
-        @endhasanyrole
+        @endif
 
         <!-- Main Content -->
         <div class="main-content">
