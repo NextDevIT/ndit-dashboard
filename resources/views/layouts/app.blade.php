@@ -29,6 +29,11 @@
 
         <!-- Main Content -->
         <div class="main-content">
+            <!-- App banner (banner_view) -->
+            @if(filled(config('ndit-dashboard.banner_view')))
+                @include(config('ndit-dashboard.banner_view'))
+            @endif
+
             <!-- Top Bar -->
             @include('ndit-dashboard::partials.topbar')
 

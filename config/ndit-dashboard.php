@@ -114,6 +114,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | App Banner
+    |--------------------------------------------------------------------------
+    |
+    | The name of one of the app's views, shown at the top of every dashboard
+    | page above the top bar: for a notice of the app's own, such as "you are
+    | viewing this account read-only". Null shows nothing.
+    |
+    */
+    'banner_view' => null,
+
+    /*
+    |--------------------------------------------------------------------------
     | Features
     |--------------------------------------------------------------------------
     |
@@ -127,6 +139,7 @@ return [
         'settings_management' => true,
         'profile_management' => true,
         'image_importer' => env('NDIT_DASHBOARD_ENABLE_IMAGE_IMPORTER', true),
+        'profile_email_change' => env('NDIT_DASHBOARD_ALLOW_EMAIL_CHANGE', true),
         'invitation_system' => env('NDIT_DASHBOARD_ENABLE_INVITATION', true),
         'audit_logs' => env('NDIT_DASHBOARD_ENABLE_AUDIT_LOGS', true),
         'system_settings' => env('NDIT_DASHBOARD_ENABLE_SYSTEM_SETTINGS', true),

@@ -38,12 +38,18 @@ class ProfileController extends BaseController {
         $user = $request->user();
         $oldEmail = $user->email;
 
-        $validated = $request->validate([
+        $rules = [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id],
             'profile_photo_url' => ['nullable', 'string', 'max:2048'],
             'use_gravatar' => ['boolean'],
-        ]);
+        ];
+
+        // With features.profile_email_change off the address is shown read-only and kept as it is.
+        if (config('ndit-dashboard.features.profile_email_change', true)) {
+            $rules['email'] = ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$user->id];
+        }
+
+        $validated = $request->validate($rules);
 
         if (method_exists($user, 'hasProfilePhotoColumn') && $user->hasProfilePhotoColumn()) {
             if (array_key_exists('profile_photo_url', $validated)) {

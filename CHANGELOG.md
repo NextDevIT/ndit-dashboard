@@ -5,6 +5,13 @@ All notable changes to `nextdevit/ndit-dashboard` will be documented in this fil
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-24
+
+### Added
+
+- `banner_view` option (default `null`): the name of one of the app's views, shown at the top of every dashboard page (the `user`, `admin` and `app` layouts), above the top bar. For a notice of the app's own, such as a read-only view of an account.
+- `features.profile_email_change` option (`NDIT_DASHBOARD_ALLOW_EMAIL_CHANGE`, default `true`). Set it to `false` for an app that does not let users change their address on the profile page: the field is shown read-only with a note, it is not sent, and the profile update keeps the address as it is.
+
 ## [1.3.0] - 2026-12-23
 
 ### Added

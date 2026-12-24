@@ -29,6 +29,8 @@ Configuration is the face of the framework for non-developers. When an admin set
 - `branding.logo_height` — logo height in CSS units (default: `32px`)
 - `branding.sidebar_*` — sidebar color and accordion settings persisted through dashboard env settings
 - `admin_bar.*` — persistent admin notice-bar settings
+- `banner_view` — an app view shown at the top of every dashboard page (default: `null`); package-only, not in the settings UI, since it names app code
+- `features.profile_email_change` — profile page may change the email, via `NDIT_DASHBOARD_ALLOW_EMAIL_CHANGE` (default: `true`); package-only, not in the settings UI: an app turns it off when sign-in links accounts by email
 - `uploads.disk`, `uploads.directory`, `uploads.auto_delete_on_resource_delete` — resource upload defaults
 - `profile_photo.*` — profile image processing defaults
 - `resource_ui.show_global_errors` — show global validation error banner (default: true)

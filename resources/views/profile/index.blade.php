@@ -64,7 +64,12 @@
 
                 <div class="form-group">
                     <label for="email" class="form-label">Email</label>
+                    @if(config('ndit-dashboard.features.profile_email_change', true))
                     <input type="email" id="email" name="email" class="form-input @error('email') is-invalid @enderror" value="{{ old('email', $user->email) }}" required>
+                    @else
+                    <input type="email" id="email" class="form-input" value="{{ $user->email }}" readonly aria-describedby="email-hint">
+                    <span id="email-hint" class="form-hint">Your email address can't be changed here.</span>
+                    @endif
                     @error('email')
                         <span class="form-error">{{ $message }}</span>
                     @enderror
